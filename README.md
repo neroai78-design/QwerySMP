@@ -1,16 +1,18 @@
-# React + Vite
+# QwerySMP Store
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Run locally
 
-Currently, two official plugins are available:
+```sh
+npm install
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Connect Stripe in test mode
 
-## React Compiler
+1. In Stripe Dashboard, switch to **Test mode** and copy the test secret key (`sk_test_...`).
+2. Copy `.env.example` to `.env.local`, then set `STRIPE_SECRET_KEY` and `APP_URL=http://localhost:5173`.
+3. Restart the Vite server and use Stripe's test card details on the hosted Checkout page.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The secret key is only read by server code and must never use a `VITE_` prefix or be committed. The API rejects live keys. For Vercel deployment, set `STRIPE_SECRET_KEY` and `APP_URL` as server environment variables; `APP_URL` must be the canonical HTTPS store URL.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+This integration is test-only. It does not confirm orders or deliver Minecraft items. Do not enable live payments until verified Stripe webhooks, persistent order handling, refund/subscription handling, and the Minecraft plugin/API delivery endpoint are implemented and tested.

@@ -23,8 +23,8 @@ const termsSections = [
   {
     title: '4. Store items and payments',
     paragraphs: [
-      'The store currently displays example items and prices. Checkout is not active: this website does not accept or process payments, create orders, or deliver purchases. Adding an item to the basket does not place an order.',
-      'If purchases are enabled, the checkout will show the item, total price and currency before you confirm. Any recurring rank, renewal amount, billing period, and cancellation instructions will also be shown before a subscription is started. Digital items such as ranks, shards, and crate keys are for use on QwerySMP only and have no real-world value.',
+      'Stripe Checkout is currently configured for test mode only. Test transactions do not collect real funds, create fulfilled orders, or deliver in-game purchases. Live payments remain disabled until secure order processing and game delivery are configured.',
+      'Before live purchases are enabled, checkout will show the item, total price and currency before you confirm. Any recurring rank, renewal amount, billing period, and cancellation instructions will also be shown before a subscription is started. Digital items such as ranks, shards, and crate keys are for use on QwerySMP only and have no real-world value.',
     ],
   },
   {
@@ -83,8 +83,8 @@ function TermsOfService() {
         </p>
 
         <p className="terms-notice" role="note">
-          <strong>Store status:</strong> Checkout is not active. No payments, orders, or
-          in-game deliveries are being processed through this website.
+          <strong>Store status:</strong> Stripe test mode only. No real payments or
+          in-game deliveries are enabled.
         </p>
 
         <div className="terms-content">

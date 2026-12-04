@@ -4,7 +4,7 @@ import SupportPage from './Support.jsx'
 import './App.css'
 
 const ranks = [
-  { id: 'qwery-plus', name: 'Qwery+', price: 9.99, originalPrice: 14.99, homes: 5, shardsPerSecond: 2, key: '1 Amethyst Key' },
+  { id: 'qwery-plus', name: 'Qwery+', price: 9.99, originalPrice: 14.99, homes: 5, shardsPerMinute: 5, key: '1 Amethyst Key' },
 ]
 
 const shardPacks = [
@@ -87,9 +87,9 @@ function CheckoutFlow({
   const [usernameError, setUsernameError] = useState('')
   const [isCheckingUsername, setIsCheckingUsername] = useState(false)
   const [email, setEmail] = useState('')
-  const [paymentMethod, setPaymentMethod] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [paymentNotice, setPaymentNotice] = useState('')
+  const [isStartingPayment, setIsStartingPayment] = useState(false)
 
   async function continueFromUsername(event) {
     event.preventDefault()
@@ -132,9 +132,33 @@ function CheckoutFlow({
     setStep(2)
   }
 
-  function showPaymentNotice(event) {
+  async function startStripeCheckout(event) {
     event.preventDefault()
-    setPaymentNotice('Secure checkout is not connected yet. No payment details have been collected and no payment was made.')
+    setPaymentNotice('')
+    setIsStartingPayment(true)
+    try {
+      const response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          username,
+          platform,
+          items: items.map(({ id, quantity }) => ({ id, quantity })),
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        throw new Error(result.error || 'Could not start secure checkout. Please try again.')
+      }
+      if (typeof result.url !== 'string') {
+        throw new Error('Stripe did not return a checkout link. Please try again.')
+      }
+      window.location.assign(result.url)
+    } catch (error) {
+      setPaymentNotice(error instanceof Error ? error.message : 'Could not start secure checkout. Please try again.')
+      setIsStartingPayment(false)
+    }
   }
 
   function itemDisplayName(item) {
@@ -169,7 +193,7 @@ function CheckoutFlow({
             <img src="/qwery-logo.jpg" alt="QwerySMP" />
             <h1>Store</h1>
             <p>Upgrade your experience on QwerySMP</p>
-            <span>Qwerysmp.xyz</span>
+            <span>mc.qwerysmp.xyz</span>
           </div>
           <form className="username-card" onSubmit={continueFromUsername}>
             <h2>Enter your Minecraft Username</h2>
@@ -288,29 +312,13 @@ function CheckoutFlow({
         <main className="payment-step">
           <section className="payment-form-section">
             <p className="payment-form-kicker">ORDER FOR {username.toUpperCase()}</p>
-            <form onSubmit={showPaymentNotice}>
+            <form onSubmit={startStripeCheckout}>
               <label className="checkout-field">
                 <span>Email Address</span>
                 <input type="email" autoComplete="email" placeholder="Enter your email address" value={email} onChange={(event) => setEmail(event.target.value)} required />
               </label>
 
-              <fieldset className="payment-methods">
-                <legend>Choose a payment method</legend>
-                <div className="payment-method-grid">
-                  {['Credit / Debit Card', 'Google Pay', 'PayPal', 'Paysafecard'].map((method) => (
-                    <button
-                      className={paymentMethod === method ? 'payment-method is-selected' : 'payment-method'}
-                      key={method}
-                      type="button"
-                      aria-pressed={paymentMethod === method}
-                      onClick={() => { setPaymentMethod(method); setPaymentNotice('') }}
-                    >
-                      {method}
-                    </button>
-                  ))}
-                </div>
-                <p className="secure-provider-note">Payment options will be provided by a secure payment processor. This store does not collect card numbers.</p>
-              </fieldset>
+              <p className="secure-provider-note">Stripe hosts the secure payment page. Available payment methods depend on your Stripe account settings.</p>
 
               <label className="checkout-field">
                 <span>Full Name</span>
@@ -323,10 +331,10 @@ function CheckoutFlow({
               </label>
 
               {paymentNotice && <p className="payment-notice" role="status">{paymentNotice}</p>}
-              <button className="pay-button" type="submit" disabled={!paymentMethod}>
-                Continue to secure payment · {formatPrice(total)}
+              <button className="pay-button" type="submit" disabled={isStartingPayment}>
+                {isStartingPayment ? 'Connecting to Stripe…' : `Continue to Stripe · ${formatPrice(total)}`}
               </button>
-              <p className="payment-disclaimer">Checkout is not connected yet. No payment will be taken.</p>
+              <p className="payment-disclaimer">Test mode only. No live charges or in-game delivery are enabled.</p>
             </form>
           </section>
 
@@ -354,6 +362,7 @@ function Storefront() {
   const [cartOpen, setCartOpen] = useState(false)
   const [checkoutStep, setCheckoutStep] = useState(0)
   const [copyMessage, setCopyMessage] = useState('Click to copy server address')
+  const checkoutResult = new URLSearchParams(window.location.search).get('checkout')
 
   const cartItems = [
     ...ranks
@@ -395,10 +404,10 @@ function Storefront() {
 
   async function copyServerAddress() {
     try {
-      await navigator.clipboard.writeText('Qwerysmp.xyz')
+      await navigator.clipboard.writeText('mc.qwerysmp.xyz')
       setCopyMessage('Copied! Paste it into Minecraft to join.')
     } catch {
-      setCopyMessage('Copy unavailable — enter Qwerysmp.xyz in Minecraft.')
+      setCopyMessage('Copy unavailable — enter mc.qwerysmp.xyz in Minecraft.')
     }
   }
 
@@ -418,6 +427,14 @@ function Storefront() {
 
   return (
     <div className="storefront">
+      {checkoutResult === 'success' && (
+        <p className="store-checkout-result" role="status">
+          Stripe test checkout completed. This test setup does not deliver in-game items.
+        </p>
+      )}
+      {checkoutResult === 'cancelled' && (
+        <p className="store-checkout-result" role="status">Checkout was cancelled. No test payment was completed.</p>
+      )}
       <header className="store-header">
         <a className="brand" href="#" aria-label="QwerySMP store home">
           <img src="/qwery-logo.jpg" alt="" />
@@ -425,7 +442,7 @@ function Storefront() {
         </a>
         <button className="server-address" type="button" onClick={copyServerAddress} title={copyMessage}>
           <span className="online-dot" />
-          <span className="server-address-text">Qwerysmp.xyz</span>
+          <span className="server-address-text">mc.qwerysmp.xyz</span>
           <span className="copy-hint">{copyMessage}</span>
         </button>
         <button className="cart-button" type="button" onClick={() => setCartOpen(true)}>
@@ -443,7 +460,7 @@ function Storefront() {
           <h1>Store</h1>
           <p className="intro-subtitle">Upgrade your experience on QwerySMP</p>
           <button className="join-address" type="button" onClick={copyServerAddress}>
-            Qwerysmp.xyz <span aria-hidden="true">↗</span>
+            mc.qwerysmp.xyz <span aria-hidden="true">↗</span>
           </button>
         </section>
 
@@ -462,7 +479,7 @@ function Storefront() {
                 <ul className="rank-perks">
                   <li><span>Rank included</span><strong>{rank.name}</strong></li>
                   <li><span>Homes</span><strong>{rank.homes}</strong></li>
-                  <li><span>Shard generation</span><strong><span className="perk-highlight">{rank.shardsPerSecond} shards</span> / second</strong></li>
+                  <li><span>Shard generation</span><strong><span className="perk-highlight">{rank.shardsPerMinute} shards</span> / minute</strong></li>
                   {rank.key && <li><span>Included key</span><strong className="perk-highlight">{rank.key}</strong></li>}
                 </ul>
                 <button type="button" className="purchase-button" onClick={() => addToCart(rank.id)}>
@@ -551,7 +568,7 @@ function Storefront() {
       <footer className="store-footer">
         <div className="footer-secret">
           <a className="footer-brand" href="#">QwerySMP</a>
-          <p className="footer-secret-message">Discount Code <strong>QWERY</strong> for 10%</p>
+          <p className="footer-secret-message">Discount Code <strong>QWERY</strong> for 15%</p>
         </div>
         <p>Not affiliated with Mojang or Microsoft.</p>
         <nav aria-label="Footer links">
@@ -600,7 +617,7 @@ function Storefront() {
                 </div>
                 <div className="cart-summary">
                   <p><span>Subtotal</span><strong>{formatPrice(cartTotal)}</strong></p>
-                  <small>Checkout is not connected yet. No payment will be taken.</small>
+                  <small>Stripe test mode only. In-game delivery is not enabled yet.</small>
                   <button
                     className="checkout-button"
                     type="button"

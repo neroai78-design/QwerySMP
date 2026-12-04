@@ -7,6 +7,18 @@
   color: var(--text);
 }
 
+.store-checkout-result {
+  width: min(1120px, calc(100% - 48px));
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  border: 1px solid #31546c;
+  border-radius: 4px;
+  color: #b9d8ea;
+  background: #17212a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .store-header {
   position: relative;
   display: grid;
@@ -531,21 +543,24 @@
 
 .crate-key-bottom {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 9px;
   margin-top: auto;
 }
 
 .crate-key-actions {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 5px;
+  gap: 7px;
 }
 
 .crate-key-price {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
   gap: 1px;
   flex: 0 0 auto;
 }
@@ -565,16 +580,17 @@
 }
 
 .crate-key-actions > button {
+  min-width: 0;
   min-height: 32px;
-  padding: 0 7px;
+  padding: 0 8px;
   border: 1px solid #2877aa;
   border-radius: 5px;
   color: #8bd1ff;
   background: #17212a;
   font-family: 'Press Start 2P', var(--display);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.5;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 }
@@ -2018,26 +2034,13 @@
   }
 
   .crate-key-bottom {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .crate-key-price {
-    align-items: center;
-    flex-direction: row;
-    justify-content: space-between;
-  }
-
-  .crate-key-actions {
-    justify-content: space-between;
+    gap: 8px;
   }
 
   .crate-key-actions > button {
-    flex: 1;
     min-height: 30px;
-    padding: 0 7px;
-    font-size: 8px;
+    padding: 0 5px;
+    font-size: 7px;
   }
 
   .key-quantity-control button {
