@@ -1423,6 +1423,12 @@ html {
   overflow: hidden;
 }
 
+.review-item-icon > .qwery-rank-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
 .cart-item-art > .crystal-icon {
   width: 38px;
   height: auto;

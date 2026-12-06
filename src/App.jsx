@@ -264,7 +264,9 @@ function CheckoutFlow({
                   <div className="review-item-icon">
                     {item.type === 'key'
                       ? <CrateKeyIcon image={item.image} name={item.name} size="small" />
-                      : <CrystalIcon size="small" />}
+                      : item.type === 'rank'
+                        ? <img className="qwery-rank-icon" src="/qs-rank-icon.png" alt="QwerySMP QS logo" />
+                        : <CrystalIcon size="small" />}
                   </div>
                   <div className="review-item-description">
                     <strong>{itemDisplayName(item)}</strong>
